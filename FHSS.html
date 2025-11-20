@@ -1,0 +1,706 @@
+<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>NEON SIGNAL FINAL V7</title>  
+    <link rel="preconnect" href="https://fonts.googleapis.com">  
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">  
+      
+    <style>  
+        :root {  
+            --neon-cyan: #00f3ff;  
+            --neon-pink: #ff00ff;  
+            --neon-purple: #bc13fe;  
+            --neon-yellow: #ffee00;  
+            --neon-green: #39ff14;  
+            --neon-red: #ff0033;   
+            --bg-black: #050505;  
+        }  
+  
+        body, html {  
+            margin: 0;  
+            padding: 0;  
+            width: 100%;  
+            height: 100%;  
+            background-color: var(--bg-black);  
+            font-family: 'VT323', monospace;  
+            overflow: hidden;  
+            color: white;  
+            user-select: none;  
+            cursor: crosshair;  
+        }  
+  
+        .crt-lines {  
+            position: fixed;  
+            top: 0; left: 0; width: 100%; height: 100%;  
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),   
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));  
+            background-size: 100% 4px, 3px 100%;  
+            pointer-events: none;  
+            z-index: 9999;  
+        }  
+  
+        #home-container {  
+            position: absolute;  
+            top: 0; left: 0;  
+            width: 100%; height: 100%;  
+            display: flex;  
+            flex-direction: column;  
+            justify-content: center;  
+            align-items: center;  
+            z-index: 10;  
+            background: radial-gradient(circle at center, #150825 0%, #000000 90%);  
+            transition: opacity 1s;  
+        }  
+  
+        /* DECOR ITEMS */  
+        .decor-item {  
+            position: absolute;  
+            opacity: 0.4;  
+            transition: opacity 0.3s;  
+            animation: floatAnim 6s ease-in-out infinite alternate;  
+            filter: drop-shadow(0 0 5px currentColor);  
+            z-index: 20;  
+        }  
+          
+        .decor-item:hover {  
+            opacity: 1;  
+            animation: floatAnim 6s ease-in-out infinite alternate, rapidFlash 0.1s infinite;  
+            filter: drop-shadow(0 0 15px currentColor);  
+        }  
+  
+        @keyframes rapidFlash {  
+            0% { opacity: 1; }  
+            50% { opacity: 0.3; }  
+            100% { opacity: 1; }  
+        }  
+  
+        .decor-item svg {  
+            fill: none;  
+            stroke-width: 2;  
+            stroke-linecap: square;  
+            pointer-events: none;  
+        }  
+  
+        .dog-head { top: 15%; left: 12%; width: 140px; color: var(--neon-yellow); }  
+        .pixel-eye { bottom: 18%; right: 12%; width: 100px; color: var(--neon-cyan); animation-delay: 1s; }  
+        .pentagram { top: 18%; right: 18%; width: 110px; color: var(--neon-purple); animation-delay: 2s; }  
+        .fangs { bottom: 15%; left: 15%; width: 110px; color: var(--neon-pink); animation-delay: 3s; }  
+  
+        @keyframes floatAnim {  
+            0% { transform: translateY(0px); }  
+            100% { transform: translateY(-20px); }  
+        }  
+  
+        h1 {  
+            font-size: 3.5rem;  
+            letter-spacing: 4px;  
+            text-transform: uppercase;  
+            text-align: center;  
+            margin: 0 0 4rem 0;  
+            text-shadow: 2px 2px 0px var(--neon-pink);  
+            animation: textFloat 4s ease-in-out infinite;  
+            max-width: 90%;  
+            line-height: 1.2;  
+        }  
+          
+        h1:hover {  
+            animation: textShake 0.1s infinite;  
+            color: var(--neon-cyan);  
+            text-shadow: 3px 3px 0px var(--neon-purple);  
+        }  
+  
+        @keyframes textFloat {  
+            0%, 100% { transform: translateY(0); }  
+            50% { transform: translateY(-8px); }  
+        }  
+  
+        @keyframes textShake {  
+            0% { transform: translate(1px, 1px); }  
+            50% { transform: translate(-1px, -1px); }  
+            100% { transform: translate(1px, -1px); }  
+        }  
+  
+        .interface-box {  
+            border: 2px solid var(--neon-cyan);  
+            padding: 6px;  
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.4);  
+        }  
+  
+        button#enter-btn {  
+            background: rgba(0,0,0,0.9);  
+            color: var(--neon-green);  
+            font-family: 'VT323', monospace;  
+            font-size: 2.5rem;  
+            padding: 20px 60px;  
+            border: 2px solid var(--neon-green);  
+            cursor: pointer;  
+            text-transform: uppercase;  
+            position: relative;  
+            overflow: hidden;  
+            transition: 0.2s;  
+        }  
+  
+        button#enter-btn::before {  
+            content: "Enter FHSS";  
+            position: absolute;  
+            top: 0; left: 0; width: 100%; height: 100%;  
+            background: var(--bg-black);  
+            color: var(--neon-pink);  
+            display: flex;  
+            align-items: center;  
+            justify-content: center;  
+            transform: translate(-2px, 0);  
+            opacity: 0;  
+            pointer-events: none;  
+        }  
+  
+        button#enter-btn:hover {  
+            background: var(--neon-green);  
+            color: black;  
+            box-shadow: 0 0 50px var(--neon-green);  
+        }  
+  
+        button#enter-btn:hover::before {  
+            animation: glitch-text-anim 0.3s infinite linear;  
+            opacity: 0.6;  
+        }  
+  
+        @keyframes glitch-text-anim {  
+            0% { clip-path: inset(10% 0 80% 0); transform: translate(-2px, 2px); }  
+            20% { clip-path: inset(80% 0 10% 0); transform: translate(2px, -2px); }  
+            40% { clip-path: inset(40% 0 50% 0); transform: translate(-2px, 2px); }  
+            60% { clip-path: inset(10% 0 60% 0); transform: translate(2px, -2px); }  
+            80% { clip-path: inset(70% 0 20% 0); transform: translate(-2px, 2px); }  
+            100% { clip-path: inset(20% 0 70% 0); transform: translate(2px, -2px); }  
+        }  
+  
+        #chaos-canvas {  
+            position: absolute;  
+            top: 0; left: 0;  
+            width: 100%; height: 100%;  
+            z-index: 50;  
+            display: none;  
+            background: black;  
+        }  
+  
+        .glitch-block {  
+            position: absolute;  
+            z-index: 999;  
+            pointer-events: none;  
+            mix-blend-mode: screen;   
+        }  
+  
+        #end-screen {  
+            position: fixed;  
+            top: 0; left: 0; width: 100%; height: 100%;  
+            background: black;  
+            z-index: 1000;  
+            display: none;  
+            justify-content: center;  
+            align-items: center;  
+        }  
+          
+        #end-text {  
+            font-size: 5rem;  
+            color: white;  
+            text-transform: uppercase;  
+            text-shadow: 4px 4px 0 var(--neon-purple);  
+            opacity: 0;  
+        }  
+  
+        .visible { opacity: 1 !important; }  
+  
+        .shake-tearing { animation: shakeHard 0.04s infinite; }  
+        .flash-white { animation: flashAnim 0.05s 1 forwards; }  
+  
+        @keyframes shakeHard {  
+            0% { transform: translate(4px, 4px) rotate(0deg); }  
+            20% { transform: translate(-4px, -4px) rotate(-1deg); }  
+            40% { transform: translate(-4px, 4px) rotate(1deg); }  
+            60% { transform: translate(4px, -4px) rotate(0deg); }  
+            80% { transform: translate(-2px, 2px) rotate(-1deg); }  
+            100% { transform: translate(0, 0); }  
+        }  
+  
+        @keyframes flashAnim {  
+            0% { background-color: white; filter: invert(1); }  
+            100% { background-color: black; filter: invert(0); }  
+        }  
+    </style>  
+</head>  
+<body>  
+  
+    <div class="crt-lines"></div>  
+  
+    <div id="home-container">  
+        <div class="decor-item dog-head"><svg viewBox="0 0 100 100" stroke="currentColor"><path d="M25,25 L75,25 L85,50 L75,80 L55,80 L55,90 L45,90 L45,80 L25,80 L15,50 Z" /><path d="M15,50 L10,70 L25,70 M85,50 L90,70 L75,70" /><rect x="35" y="40" width="5" height="5" fill="currentColor" /><rect x="60" y="40" width="5" height="5" fill="currentColor" /><path d="M45,65 L55,65 L50,70 Z" fill="currentColor" /></svg></div>  
+        <div class="decor-item pixel-eye"><svg viewBox="0 0 100 100" stroke="currentColor"><path d="M10,50 L30,25 L70,25 L90,50 L70,75 L30,75 Z" /><rect x="40" y="40" width="20" height="20" stroke-width="1" /><rect x="45" y="45" width="10" height="10" fill="currentColor" /></svg></div>  
+        <div class="decor-item pentagram"><svg viewBox="0 0 100 100" stroke="currentColor"><circle cx="50" cy="55" r="40" stroke-width="2" /><path d="M50,95 L25,35 L85,75 L15,75 L75,35 Z" /><rect x="48" y="53" width="4" height="4" fill="currentColor" /></svg></div>  
+        <div class="decor-item fangs"><svg viewBox="0 0 100 100" stroke="currentColor"><path d="M10,20 L90,20 L90,40 L80,40 L80,80 L70,40 L60,40 L60,60 L50,40 L40,60 L40,40 L30,40 L20,80 L20,40 L10,40 Z" /></svg></div>  
+  
+        <h1>Welcome to the<br>Frequency Hopping Internet</h1>  
+          
+        <div class="interface-box">  
+            <button id="enter-btn">Enter FHSS</button>  
+        </div>  
+    </div>  
+  
+    <canvas id="chaos-canvas"></canvas>  
+  
+    <div id="end-screen">  
+        <div id="end-text">To be continued...</div>  
+    </div>  
+  
+    <script>  
+        // --- AUDIO ENGINE ---  
+        const AudioContext = window.AudioContext || window.webkitAudioContext;  
+        let audioCtx;  
+  
+        function initAudio() {  
+            if (!audioCtx) audioCtx = new AudioContext();  
+            if (audioCtx.state === 'suspended') audioCtx.resume();  
+        }  
+  
+        function playTearingSound() {  
+            if(!audioCtx) return;  
+            const osc = audioCtx.createOscillator();  
+            const gain = audioCtx.createGain();  
+            osc.type = 'sawtooth';   
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);  
+            osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.2);  
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);  
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);  
+            osc.connect(gain);  
+            gain.connect(audioCtx.destination);  
+            osc.start();  
+            osc.stop(audioCtx.currentTime + 0.2);  
+        }  
+  
+        function playRetroBeep(highPitch = false) {  
+            if(!audioCtx) return;  
+            const osc = audioCtx.createOscillator();  
+            const gain = audioCtx.createGain();  
+            osc.type = 'square';   
+            osc.frequency.setValueAtTime(highPitch ? 800 : 150, audioCtx.currentTime);  
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);  
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);  
+            osc.connect(gain);  
+            gain.connect(audioCtx.destination);  
+            osc.start();  
+            osc.stop(audioCtx.currentTime + 0.05);  
+        }  
+  
+        function playEnhancedBeep() {  
+            if(!audioCtx) return;  
+            const osc = audioCtx.createOscillator();  
+            const gain = audioCtx.createGain();  
+            osc.type = 'sawtooth';   
+            osc.frequency.setValueAtTime(120, audioCtx.currentTime);  
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);   
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);  
+            osc.connect(gain);  
+            gain.connect(audioCtx.destination);  
+            osc.start();  
+            osc.stop(audioCtx.currentTime + 0.15);  
+        }  
+  
+        // PSYCHEDELIC TONE  
+        let riseOsc, riseGain, lfo, lfoGain;  
+        function startPsychedelicTone() {  
+            if(!audioCtx) return;  
+            riseOsc = audioCtx.createOscillator();  
+            riseGain = audioCtx.createGain();  
+            lfo = audioCtx.createOscillator();  
+            lfoGain = audioCtx.createGain();  
+              
+            riseOsc.type = 'triangle';  
+            riseOsc.frequency.setValueAtTime(150, audioCtx.currentTime);  
+              
+            lfo.frequency.value = 5;   
+            lfoGain.gain.value = 20;   
+              
+            lfo.connect(lfoGain);  
+            lfoGain.connect(riseOsc.frequency);  
+              
+            riseGain.gain.setValueAtTime(0, audioCtx.currentTime);  
+            riseGain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 1);  
+              
+            riseOsc.connect(riseGain);  
+            riseGain.connect(audioCtx.destination);  
+              
+            riseOsc.start();  
+            lfo.start();  
+        }  
+  
+        function updatePsychedelicTone(intensity) {  
+            if(riseOsc && lfo) {  
+                const targetFreq = 150 + (intensity * 400);  
+                riseOsc.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.1);  
+                lfo.frequency.setTargetAtTime(5 + (intensity * 15), audioCtx.currentTime, 0.1);  
+                lfoGain.gain.setTargetAtTime(20 + (intensity * 100), audioCtx.currentTime, 0.1);  
+            }  
+        }  
+  
+        function stopPsychedelicTone() {  
+            if(riseOsc) {  
+                const now = audioCtx.currentTime;  
+                riseGain.gain.linearRampToValueAtTime(0, now + 0.2);  
+                riseOsc.stop(now + 0.2);  
+                lfo.stop(now + 0.2);  
+                riseOsc = null;  
+            }  
+        }  
+  
+        // --- APP LOGIC ---  
+        const btn = document.getElementById('enter-btn');  
+        const home = document.getElementById('home-container');  
+        const endScreen = document.getElementById('end-screen');  
+        const endText = document.getElementById('end-text');  
+        const canvas = document.getElementById('chaos-canvas');  
+        const ctx = canvas.getContext('2d');  
+  
+        const colors = ['#00f3ff', '#ff00ff', '#bc13fe', '#39ff14', '#ffee00', '#ffffff'];  
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/\\!@#%^&*';  
+          
+        let state = 'home';   
+        let startTime = 0;  
+        let animId;  
+        let frameCounter = 0;  
+  
+        // Typewriter Vars  
+        let textToType = "";  
+        let typeIndex = 0;  
+        let isTyping = false;  
+  
+        const skullMap = [  
+            [0,0,1,1,1,1,1,1,0,0],  
+            [0,1,1,1,1,1,1,1,1,0],  
+            [1,1,1,1,1,1,1,1,1,1],  
+            [1,1,0,0,1,1,0,0,1,1],   
+            [1,1,0,0,1,1,0,0,1,1],  
+            [1,1,1,1,1,1,1,1,1,1],  
+            [0,1,0,1,0,0,1,0,1,0],   
+            [0,1,1,1,1,1,1,1,1,0],  
+            [0,0,1,0,1,0,1,0,0,0]    
+        ];  
+  
+        // --- EVENTS ---  
+        btn.addEventListener('click', () => {  
+            initAudio();  
+            playTearingSound();  
+            state = 'glitch';  
+            home.classList.add('shake-tearing');  
+              
+            let count = 0;  
+            const interval = setInterval(() => {  
+                for(let i=0; i<40; i++) spawnBigGlitch();   
+                if(count % 3 === 0) playTearingSound();  
+                document.body.style.backgroundColor = count % 2 === 0 ? '#300' : '#000';  
+                count++;  
+            }, 40);  
+  
+            setTimeout(() => {  
+                clearInterval(interval);  
+                home.style.display = 'none';  
+                home.classList.remove('shake-tearing');  
+                document.body.style.backgroundColor = '#000';  
+                document.querySelectorAll('.glitch-block').forEach(el => el.remove());  
+                startChaos();  
+            }, 2500);  
+        });  
+  
+        window.addEventListener('click', () => {  
+            if(state === 'chaos_wait_skull') {  
+                enterSkullMode();  
+            } else if(state === 'skull') {  
+                enterWave();  
+            } else if(state === 'wait_click_signal') {  
+                triggerFlashTransition();  
+            }  
+        });  
+  
+        function startChaos() {  
+            state = 'chaos';  
+            canvas.style.display = 'block';  
+            resize();  
+            loop();  
+            setTimeout(() => { state = 'chaos_wait_skull'; }, 3000);  
+        }  
+  
+        function enterSkullMode() {  
+            playTearingSound();  
+            state = 'skull';  
+        }  
+  
+        function enterWave() {  
+            state = 'wave';  
+            startTime = Date.now();  
+            startPsychedelicTone();  
+        }  
+  
+        function enterBlackoutBuffer() {  
+            stopPsychedelicTone();  
+            state = 'blackout_buffer';   
+            // 1 SECOND BLACKOUT before text  
+            setTimeout(enterTuneOut, 1000);  
+        }  
+  
+        function enterTuneOut() {  
+            state = 'tune_out';  
+            startTypewriter("We are tuning out .");  
+        }  
+  
+        function enterSignal() {  
+            state = 'signal';  
+            setTimeout(() => {  
+                startTypewriter("To find the signal.");  
+            }, 500);  
+        }  
+  
+        function startTypewriter(str) {  
+            textToType = str;  
+            typeIndex = 0;  
+            isTyping = true;  
+        }  
+  
+        function triggerFlashTransition() {  
+            playTearingSound();  
+            document.body.classList.add('flash-white');  
+              
+            setTimeout(() => {  
+                document.body.classList.remove('flash-white');  
+                document.body.style.backgroundColor = '#000';  
+                state = 'blackout_end';  
+                  
+                // 1.5s Blackout -> End  
+                setTimeout(() => {  
+                    state = 'end';  
+                    showEnding();  
+                }, 1500);  
+  
+            }, 50);   
+        }  
+  
+        // --- MAIN LOOP ---  
+        function loop() {  
+            if(state === 'end') return;  
+            frameCounter++;  
+  
+            // Clear Screen Logic  
+            if(state === 'blackout_buffer' || state.startsWith('tune_out') || state.startsWith('signal') || state.startsWith('wait') || state === 'blackout_end') {  
+                ctx.fillStyle = '#000';  
+                ctx.fillRect(0, 0, canvas.width, canvas.height);  
+            } else {  
+                ctx.fillStyle = 'rgba(0,0,0,0.2)';  
+                ctx.fillRect(0, 0, canvas.width, canvas.height);  
+            }  
+  
+            // --- PERSISTENT BACKGROUND VISUALS ---  
+            // Chaos Text: Only active until Tune Out begins  
+            if(state === 'chaos' || state === 'chaos_wait_skull' || state === 'skull' || state === 'wave') {  
+                drawRandomChars();  
+            }  
+  
+            // Glitch Blocks: Persist always EXCEPT blackout phases  
+            if(state !== 'blackout_buffer' && state !== 'blackout_end' && state !== 'home') {  
+                 if(Math.random() > 0.85) spawnTinyGlitch();  
+            }  
+  
+            // STATE LOGIC  
+            if(state === 'skull') {  
+                drawSkull(true);  
+            } else if(state === 'wave') {  
+                const t = (Date.now() - startTime) / 1000;  
+                drawProgressiveWave(t);  
+                if(t > 9) {  
+                    enterBlackoutBuffer();  
+                }  
+            } else if(state === 'tune_out' || state === 'signal' || state === 'wait_click_signal') {  
+                // SLOWER TYPEWRITER: Update every 12 frames (approx 200ms per char)  
+                if(isTyping && frameCounter % 12 === 0) {  
+                    typeIndex++;  
+                    playRetroBeep(true);  
+                    if(typeIndex > textToType.length) {  
+                        isTyping = false;  
+                        if(state === 'tune_out') {  
+                            setTimeout(enterSignal, 1500);  
+                        } else if(state === 'signal') {  
+                            state = 'wait_click_signal';  
+                        }  
+                    }  
+                }  
+                  
+                // RED NEON TEXT RENDERING  
+                ctx.fillStyle = '#ff0033';   
+                ctx.shadowColor = '#ff0033';  
+                ctx.shadowBlur = 20;  
+                ctx.textAlign = 'center';  
+                  
+                // Responsive Font Size & Wrap Logic  
+                const isMobile = canvas.width < 600;  
+                ctx.font = isMobile ? '40px VT323' : '60px VT323';  
+                  
+                if(isMobile) {  
+                    // Mobile Break Logic  
+                    // "We are tuning out ." -> split at char 13  
+                    // "To find the signal." -> split at char 7  
+                    const splitIdx = textToType.includes("tuning") ? 13 : 7;  
+                    const fullStr = textToType;  
+                    const part1Full = fullStr.substring(0, splitIdx);  
+                    // const part2Full = fullStr.substring(splitIdx + 1);  
+                      
+                    // Determine visible parts  
+                    let draw1 = "", draw2 = "";  
+                    if(typeIndex <= splitIdx) {  
+                        draw1 = fullStr.substring(0, typeIndex);  
+                    } else {  
+                        draw1 = part1Full;  
+                        draw2 = fullStr.substring(splitIdx + 1, typeIndex); // skip space  
+                    }  
+                      
+                    ctx.fillText(draw1, canvas.width/2, canvas.height/2 - 25);  
+                    ctx.fillText(draw2, canvas.width/2, canvas.height/2 + 25);  
+                } else {  
+                    // Desktop: Single Line  
+                    const txt = textToType.substring(0, typeIndex);  
+                    ctx.fillText(txt, canvas.width/2, canvas.height/2);  
+                }  
+                  
+                ctx.shadowBlur = 0;  
+            }  
+  
+            animId = requestAnimationFrame(loop);  
+        }  
+  
+        function drawRandomChars() {  
+            if(frameCounter % 12 === 0) {  
+                for(let i=0; i<30; i++) {  
+                    ctx.font = (Math.random() > 0.5 ? 20 : 14) + 'px VT323';  
+                    ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];  
+                    const txt = Array(Math.floor(10 + Math.random()*30)).fill(0).map(() => chars[Math.floor(Math.random()*chars.length)]).join('');  
+                    ctx.fillText(txt, Math.random()*canvas.width, Math.random()*canvas.height);  
+                }  
+            }  
+        }  
+  
+        function drawProgressiveWave(t) {  
+            let amp, noiseFactor, color;  
+            let isMax = false;  
+  
+            if (t < 3.0) {  
+                // Calm  
+                amp = 60 + Math.sin(t * 5) * 30; noiseFactor = 2; color = '#00f3ff'; updatePsychedelicTone(0.1);  
+            } else if (t < 6.0) {  
+                // Medium  
+                amp = 120 + Math.sin(t * 20) * 50; noiseFactor = 15; color = '#39ff14'; updatePsychedelicTone(0.5);  
+            } else {  
+                // Distorted  
+                isMax = true; amp = 300 + Math.random() * 300; noiseFactor = 80; color = '#ff00ff'; updatePsychedelicTone(0.9);  
+                canvas.style.transform = `translate($${(Math.random()-0.5)*8}px, $${(Math.random()-0.5)*8}px)`;  
+            }  
+  
+            ctx.beginPath();  
+            ctx.moveTo(0, canvas.height/2);  
+            ctx.strokeStyle = color;  
+            ctx.lineWidth = isMax ? 4 : 3;  
+            for(let x=0; x<canvas.width; x+=8) {  
+                let y = canvas.height/2;  
+                y += Math.sin(x * 0.02 + t * 8) * amp;  
+                y += (Math.random() - 0.5) * noiseFactor;  
+                if(isMax && Math.random() > 0.98) y += (Math.random() - 0.5) * 300;  
+                ctx.lineTo(x, y);  
+            }  
+            ctx.stroke();  
+            if(!isMax) canvas.style.transform = 'none';  
+        }  
+  
+        function drawSkull(shake) {  
+            const size = 35;   
+            const w = skullMap[0].length * size;  
+            const h = skullMap.length * size;  
+            let sx = (canvas.width - w)/2;  
+            let sy = (canvas.height - h)/2;  
+            if(shake) { sx += (Math.random()-0.5)*4; sy += (Math.random()-0.5)*4; }  
+              
+            if(Math.random() > 0.1) {   
+                ctx.fillStyle = Math.random() > 0.5 ? '#f0f0f0' : '#bc13fe';  
+                for(let r=0; r<skullMap.length; r++){  
+                    for(let c=0; c<skullMap[r].length; c++){  
+                        if(skullMap[r][c]) ctx.fillRect(sx + c*size, sy + r*size, size-2, size-2);  
+                    }  
+                }  
+            }  
+        }  
+  
+        function showEnding() {  
+            canvas.style.display = 'none';  
+            endScreen.style.display = 'flex';  
+              
+            // 1. Show  
+            setTimeout(() => { endText.classList.add('visible'); playEnhancedBeep(); }, 0);  
+            // 2. Hide  
+            setTimeout(() => { endText.classList.remove('visible'); }, 600);  
+            // 3. Show  
+            setTimeout(() => { endText.classList.add('visible'); playEnhancedBeep(); }, 1000);  
+            // 4. Hide  
+            setTimeout(() => { endText.classList.remove('visible'); }, 1600);  
+            // 5. Show  
+            setTimeout(() => { endText.classList.add('visible'); playEnhancedBeep(); }, 2000);  
+            // 6. Hide  
+            setTimeout(() => {   
+                endText.classList.remove('visible');   
+                setTimeout(resetSystem, 1500); // Wait 1.5s then reset  
+            }, 2600);  
+        }  
+  
+        function resetSystem() {  
+            state = 'home';  
+            endScreen.style.display = 'none';  
+            home.style.display = 'flex';  
+            home.style.opacity = 0;  
+            setTimeout(() => home.style.opacity = 1, 100);  
+            document.body.style.backgroundColor = '#050505';  
+        }  
+  
+        function spawnBigGlitch() {  
+            const el = document.createElement('div');  
+            el.classList.add('glitch-block');  
+            const w = Math.random() * 80 + 10;  
+            const h = Math.random() * 30 + 5;  
+            el.style.width = w + 'px';  
+            el.style.height = h + 'px';  
+            el.style.top = Math.random() * 100 + '%';  
+            el.style.left = Math.random() * 100 + '%';  
+            el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];  
+            el.style.boxShadow = `0 0 10px ${el.style.backgroundColor}`;  
+            document.body.appendChild(el);  
+            setTimeout(() => el.remove(), 100);  
+        }  
+  
+        function spawnTinyGlitch() {  
+            const el = document.createElement('div');  
+            el.classList.add('glitch-block');  
+            const w = Math.random() * 15 + 2;  
+            const h = Math.random() * 4 + 1;  
+            el.style.width = w + 'px';  
+            el.style.height = h + 'px';  
+            el.style.top = Math.random() * 100 + '%';  
+            el.style.left = Math.random() * 100 + '%';  
+            el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];  
+            el.style.opacity = 0.8;  
+            document.body.appendChild(el);  
+            setTimeout(() => el.remove(), 80);  
+        }  
+  
+        function resize() {  
+            canvas.width = window.innerWidth;  
+            canvas.height = window.innerHeight;  
+        }  
+        window.addEventListener('resize', resize);  
+  
+    </script>  
+</body>  
+</html>  
